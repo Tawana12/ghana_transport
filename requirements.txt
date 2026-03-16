@@ -1,0 +1,7 @@
+Flask
+gunicorn
+matplotlib
+networkx
+pandas
+numpy
+python-dotenv

@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Network Graph</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body class="graph-page">
+
+    <h2>Network Visualization</h2>
+    
+    <div class="graph-container">
+        <img src="{{ url_for('static', filename='graphs/network_map.png') }}?v={{ range(1, 9999) | random }}" 
+             alt="Network Map">
+    </div>
+
+    <br>
+    
+    <a href="/?loaded=true" class="calc-button">
+        Back to Home
+    </a>
+
+</body>
+</html>

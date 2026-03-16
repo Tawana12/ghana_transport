@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Route Calculation</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+
+    {% if not loaded %}
+    <dialog open class="upload-dialog" id="startDialog">
+        <h2>Upload Map File</h2>
+        <p>Select a .txt file to load your network data.</p>
+        <form method="POST" action="/upload_network" enctype="multipart/form-data">
+            <input type="file" name="file" required>
+            <div class="button-group" style="display: flex; gap: 10px;">
+                <button type="submit" class="calc-button" style="width: 100%;">Upload</button>
+                <a href="/load_default" class="calc-button" style="width: 100%; background: #777; text-decoration: none; display: flex; align-items: center; justify-content: center;">Default</a>
+            </div>
+        </form>
+    </dialog>
+    {% else %}
+    <div class="content-wrapper">
+            <div class="left-section">
+                {% if error %}
+                    <div style="color: #a01a1a; font-weight: bold; margin-bottom: 1rem; background: #fdeaea; padding: 10px; border-radius: 5px; border: 1px solid #a01a1a;">
+                        {{ error }}
+                    </div>
+                {% endif %}
+            <div class="main-area">
+                <p class="network-stats">
+                    <strong>Towns:</strong> {{ stats.towns }} | <strong>Roads:</strong> {{ stats.roads }}
+                    <a href="/download_network" class="clear-btn" style="display: inline; margin-left: 10px;">Download Map</a>
+                    <a href="/view_graph" class="clear-btn" style="display: inline; margin-left: 10px;">View Graph</a>
+                </p>
+
+                <form method="POST" action="/">
+                    <div class="form-row">
+                        <label for="origin">Starting Point:</label>
+                        <input type="text" name="origin" id="origin" value="{{ origin if origin else '' }}" required>
+                    </div>
+                    
+                    <div class="form-row">
+                        <label for="dest">Destination:</label>
+                        <input type="text" name="dest" id="dest" value="{{ dest if dest else '' }}" required>
+                    </div>
+                    
+                    <div class="button-group">
+                        <button type="submit" name="btn_action" value="calculate" class="calc-button">Calculate Routes</button>
+                        <button type="submit" name="btn_action" value="edit_add" class="calc-button alt-color">Edit / Add Edge</button>
+                    </div>
+                    <a href="/?loaded=true" class="clear-btn">Clear Search</a>
+                </form>
+            </div>
+
+            {% if recommended %}
+            <div class="recommended">
+                <h2>Recommended Route</h2>
+                <p><strong>Path:</strong> {{ recommended.path }}</p>
+                <p><strong>Total Cost:</strong> GHS {{ recommended.cost }}</p>
+                <p><strong>Breakdown:</strong> {{ recommended.dist }} km | {{ recommended.time }} mins</p>
+            </div>
+            {% endif %}
+
+            <div class="ranks">
+                {% if d_results %}
+                <div class="distanceRank">
+                    <h2>Rank By Distance</h2>
+                    {% for res in d_results %}
+                        <p>
+                            <strong>Rank {{ res.rank }}: {{ res.path }}</strong>
+                            Cost: GHS {{ res.cost }} <br>
+                            {{ res.dist }} km | {{ res.time }} mins
+                        </p>
+                        {% if not loop.last %}<hr>{% endif %}
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                {% if t_results %}
+                <div class="timeRank">
+                    <h2>Rank By Time</h2>
+                    {% for res in t_results %}
+                        <p>
+                            <strong>Rank {{ res.rank }}: {{ res.path }}</strong>
+                            Cost: GHS {{ res.cost }} <br>
+                            {{ res.time }} mins | {{ res.dist }} km
+                        </p>
+                        {% if not loop.last %}<hr>{% endif %}
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+       <div class="right-section {{ 'hidden' if not show_manage }}">
+            <h2>{{ 'Edit Connection' if is_edit else 'Add New Connection' }}</h2>
+            
+            <form method="POST" action="/manage_town" class="manage-form">
+                <input type="hidden" name="origin" value="{{ origin }}">
+                <input type="hidden" name="dest" value="{{ dest }}">
+
+                <div class="inputs">
+                    <label>Town A</label>
+                    <input type="text" name="name" value="{{ edit_city.name if edit_city else origin }}" readonly>
+                    
+                    <label>Town B</label>
+                    <input type="text" name="target" value="{{ edit_city.target if edit_city else dest }}" readonly>
+                    
+                    <label>Distance (km)</label>
+                    <input type="number" name="dist" placeholder="Distance" value="{{ edit_city.dist if edit_city else '' }}" min="1" required>
+                    
+                    <label>Time (mins)</label>
+                    <input type="number" name="time" placeholder="Time" value="{{ edit_city.time if edit_city else '' }}" min="1" required>
+                </div>
+                
+                <button type="submit" name="action" value="save" class="main-btn">Save Changes</button>
+                
+                {% if is_edit %}
+                <button type="submit" name="action" value="delete" class="main-btn delete-btn">Delete Connection</button>
+                {% endif %}
+                
+                <a href="/?loaded=true" class="clear-btn">Cancel</a>
+            </form>
+
+            <hr>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if message %}
+    <script>alert("{{ message }}");</script>
+    {% endif %}
+</body>
+</html>
